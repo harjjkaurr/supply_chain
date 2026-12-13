@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boeing 737 Navigation · Supply Chain Graph</title>
+<style>
+:root{--bg:#F5F7FA;--card:#fff;--tx:#1A1A2E;--mut:#5B6B7A;--bd:#D5DCE5;--ac:#1565C0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F141B;--card:#18202B;--tx:#E8EDF3;--mut:#9AA8B6;--bd:#2B3745;--ac:#64B5F6}}
+:root[data-theme="dark"]{--bg:#0F141B;--card:#18202B;--tx:#E8EDF3;--mut:#9AA8B6;--bd:#2B3745;--ac:#64B5F6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1280px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:20px;margin:0;letter-spacing:-.3px}h2{font-size:18px;margin:6px 0}
+.k{font-size:12px;color:var(--mut)}
+.sw{position:relative;width:min(100%,340px)}
+input{width:100%;font:inherit;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+.rs{display:none;position:absolute;z-index:5;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--bd);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.rs button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;color:var(--tx);background:none;border:0;padding:8px 12px;cursor:pointer}
+.rs button:hover{background:var(--bg)}.rs i,.rw i{width:10px;height:10px;border-radius:50%;flex:none}
+.rs small{margin-left:auto;color:var(--mut);font-size:11px}
+.main{display:grid;grid-template-columns:1fr 340px;gap:14px}
+@media(max-width:860px){.main{grid-template-columns:1fr}}
+.gw{position:relative;height:calc(100vh - 110px);min-height:480px;background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.rg{fill:none;stroke:var(--bd);stroke-dasharray:3 5}
+.rl{font-size:9px;letter-spacing:1.2px;fill:var(--mut);text-anchor:middle}
+.lk line{stroke:var(--mut);stroke-width:1.3;opacity:.4}
+.lk text{font-size:10px;font-style:italic;fill:var(--tx);text-anchor:middle;opacity:0;paint-order:stroke;stroke:var(--card);stroke-width:4px;pointer-events:none}
+.lk.on line{stroke:var(--ac);opacity:1;stroke-width:2}.lk.on text{opacity:1}
+.ah{fill:var(--mut)}
+.nd{cursor:pointer;transition:opacity .15s}.lk{transition:opacity .15s}
+.nd circle{fill:var(--c);stroke:var(--card);stroke-width:2.5}
+.nd.sel circle{stroke:var(--tx);stroke-width:3.5}
+.nd text{font-size:11px;font-weight:600;text-anchor:middle;fill:var(--tx);paint-order:stroke;stroke:var(--card);stroke-width:3.5px;pointer-events:none}
+.dim{opacity:.12}
+.lg{position:absolute;left:12px;bottom:10px;font-size:11px;color:var(--mut);pointer-events:none}
+#rz{position:absolute;right:12px;top:10px;font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);cursor:pointer}
+aside{display:flex;flex-direction:column;gap:10px}
+.cd{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.cd h3{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}
+.cd p{margin:0 0 5px}
+.bd{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;color:#fff;background:var(--c)}
+.ln{color:var(--ac);cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline}
+.rw{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:13px}.rw span{margin-left:auto;color:var(--mut)}
+.ft{font-size:12px;color:var(--mut);margin:12px 0 0}
+</style></head><body><div class="w">
+<div class="top"><div><h1>Boeing 737 · Navigation supply chain</h1><div class="k">Interactive graph · from the aircraft down to raw materials</div></div>
+<div class="sw"><input id="q" placeholder="Search parts, suppliers, regions  ( / )" autocomplete="off" aria-label="Search"><div class="rs" id="rs"></div></div></div>
+<div class="main"><div class="gw"><svg id="g" viewBox="0 0 1000 860" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Supply chain network graph"></svg>
+<button id="rz">Reset view</button><div class="lg">Arrow = supplies the tier above · drag nodes · scroll to zoom</div></div>
+<aside id="pn"></aside></div>
+<p class="ft">Illustrative dataset modelled on public supplier information, not Boeing’s actual bill of materials. 24 representative parts; verify suppliers and lead times before relying on them.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+const D=[
+["b737","Boeing 737",0,null,"Boeing","—","Final assembly line","","Top of the chain: the aircraft the navigation system is installed in.",0,"US"],
+["nav","Navigation System",1,"b737","Collins Aerospace","Honeywell","Direct PO to system integrator","installed in","Installed as the aircraft’s navigation unit; its position, heading and attitude outputs feed flight control.",20,"US"],
+["gps","GPS/GNSS Receiver",2,"nav","Collins / Honeywell","u-blox, Trimble, Broadcom","Direct PO to integrator","position fixes","Supplies satellite position and time fixes that the navigation unit fuses with inertial data.",16,"US"],
+["imu","Inertial Measurement Unit",2,"nav","Honeywell","Safran, Northrop Grumman","Direct PO to supplier","motion data","Supplies acceleration and rotation rates so the unit keeps navigating when GNSS drops out.",24,"US"],
+["fpga","Processing Module",2,"nav","AMD Xilinx","Intel Altera, Microchip","Franchised distributor or direct","runs fusion","Runs the sensor-fusion software that combines GNSS and inertial data.",20,"US"],
+["pwr","Power Conditioning",2,"nav","Vicor","SynQor, Advanced Energy","Direct PO","clean power","Converts aircraft bus power into the regulated rails every other board needs.",18,"US"],
+["conn","Connectors & Harness",2,"nav","Amphenol","TE Connectivity, Glenair","Direct PO or distributor","interconnect","Physically links the unit to the aircraft and joins its internal boards.",12,"US / EU"],
+["hous","Mechanical Housing",2,"nav","Ducommun","Triumph, Senior Aerospace","Build-to-print PO","encloses","Encloses and shields every board against vibration and electromagnetic interference.",14,"US / EU"],
+["rf","RF Front End",3,"gps","Qorvo","Analog Devices, Skyworks","Direct or distributor","signal capture","Captures and amplifies the faint satellite signal before the receiver can decode it.",18,"US"],
+["sigp","Signal Processor",3,"gps","Qualcomm","Broadcom, NXP","Distributor","decodes signal","Turns the captured signal into the position fixes the receiver outputs.",20,"US"],
+["gyro","MEMS / FOG Gyros",3,"imu","Honeywell","Safran Electronics","Direct PO","rotation sensing","Measure the rotation rates reported by the inertial unit.",24,"US / EU"],
+["accel","Accelerometers",3,"imu","Bosch Sensortec","Honeywell, Colibrys","Direct or distributor","acceleration sensing","Measure the acceleration reported by the inertial unit.",20,"US / EU"],
+["chip","FPGA / CPU",3,"fpga","AMD (Xilinx)","Intel (Altera)","Franchised distributor","compute core","The programmable chip that actually executes the fusion logic on the module.",26,"US"],
+["pcb","HDI PCB",3,"fpga","TTM Technologies","Sanmina, Benchmark","Build-to-print PO","carries chips","Multilayer board that physically carries and wires the module’s chips.",14,"US / Asia"],
+["dcdc","DC-DC Converters",3,"pwr","Vicor","Texas Instruments, Murata Power","Direct PO","voltage conversion","The converter modules that do the actual voltage conversion inside power conditioning.",16,"US"],
+["emi","EMI Filters",3,"pwr","Murata","TDK, AVX","Distributor","noise filtering","Block electrical noise coming from the aircraft power bus.",14,"Japan"],
+["mconn","MIL-SPEC Connectors",3,"conn","Amphenol","ITT Cannon, Glenair","Direct or distributor","connector bodies","Circular connectors qualified to the aircraft wiring drawing.",12,"US"],
+["alum","Aluminum Chassis",3,"hous","Alcoa","Novelis, Kaiser Aluminum","Mill order via machine shop","raw billet","Aerospace-grade aluminum that is machined into the housing.",12,"US"],
+["fab","Semiconductor Foundry",4,"chip","TSMC","Samsung Foundry","Wafer allocation via chip vendor","fabricates","Fabricates the FPGA/CPU silicon; the chip vendor itself has no fab for this part.",32,"Taiwan"],
+["radh","Rad-Tolerant Parts",4,"chip","BAE Systems","None qualified","Direct PO (sole source)","hardened logic","Radiation-tolerant memory and logic used alongside the FPGA.",22,"US"],
+["adpcb","Advanced PCB Fab",4,"pcb","AT&S","TTM, Isola","Build-to-print PO","fabricates boards","Produces the 20+ layer boards that the HDI PCB design requires.",20,"EU / Asia"],
+["cer","Specialty Ceramics",4,"gyro","Kyocera","CeramTec, Coorstek","Direct PO (sole source)","sensor material","Piezoelectric ceramic used inside the gyro; contains rare-earth elements.",20,"Japan"],
+["die","MEMS Gyro Die Fab",4,"gyro","TSMC","GlobalFoundries, X-Fab","Wafer allocation","fabricates die","Fabricates the MEMS die from which the gyros are built.",30,"Taiwan / US"],
+["plate","Contact Plating",4,"mconn","Metalor","Umicore, Heraeus","Subcontract via connector maker","gold plating","Gold plating on connector contacts for a reliable, low-resistance connection.",14,"US / EU"]];
+const LV=["Final product","System","Subsystem","Component","Material / process"],CL=["#546E7A","#1565C0","#00838F","#E65100","#6A1B9A"];
+const R=[30,24,18,14,12],RING=[0,110,205,295,370],CX=500,CY=430;
+const nodes=D.map(r=>({id:r[0],name:r[1],lv:r[2],p:r[3],sup:r[4],alt:r[5],ch:r[6],lb:r[7],rel:r[8],lt:r[9],rg:r[10],r:R[r[2]]}));
+const N=Object.fromEntries(nodes.map(n=>[n.id,n]));
+const links=nodes.filter(n=>n.p).map(n=>({source:n.id,target:n.p,lb:n.lb}));
+const kidsOf=id=>nodes.filter(n=>n.p===id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const $=id=>document.getElementById(id);
+function wrap(s,m){const l=[];let c="";s.split(" ").forEach(w=>{if(c&&(c+" "+w).length>m){l.push(c);c=w}else c=c?c+" "+w:w});l.push(c);return l}
+// start each branch near its parent's angle so the rings stay tidy
+let leaf=0;const total=nodes.filter(n=>!kidsOf(n.id).length).length;
+(function ang(n){const k=kidsOf(n.id);n.a=k.length?d3.mean(k.map(ang)):(leaf++/total)*2*Math.PI;return n.a})(N.b737);
+nodes.forEach(n=>{n.x=CX+RING[n.lv]*Math.cos(n.a);n.y=CY+RING[n.lv]*Math.sin(n.a)});
+const svg=d3.select("#g"),root=svg.append("g");
+svg.append("defs").html('<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0L10,5L0,10z"/></marker>');
+RING.slice(1).forEach((r,i)=>{root.append("circle").attr("class","rg").attr("cx",CX).attr("cy",CY).attr("r",r);root.append("text").attr("class","rl").attr("x",CX).attr("y",CY-r-5).text(LV[i+1].toUpperCase())});
+const lk=root.append("g").selectAll("g").data(links).join("g").attr("class","lk");
+lk.append("line").attr("marker-end","url(#ar)");lk.append("text").text(d=>d.lb);
+const drag=d3.drag().on("start",(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on("drag",(e,d)=>{d.fx=e.x;d.fy=e.y}).on("end",(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null});
+const nd=root.append("g").selectAll("g").data(nodes).join("g").attr("class","nd").attr("style",d=>`--c:${CL[d.lv]}`).call(drag)
+ .on("click",(e,d)=>{e.stopPropagation();pick(d.id)}).on("mouseenter",(e,d)=>{hv=d.id;paint()}).on("mouseleave",()=>{hv=null;paint()});
+nd.append("circle").attr("r",d=>d.r);
+nd.each(function(d){const t=d3.select(this).append("text").attr("y",d.r+13);wrap(d.name,16).forEach((l,i)=>t.append("tspan").attr("x",0).attr("dy",i?12:0).text(l))});
+const sim=d3.forceSimulation(nodes)
+ .force("link",d3.forceLink(links).id(d=>d.id).distance(70).strength(.2))
+ .force("charge",d3.forceManyBody().strength(-110))
+ .force("col",d3.forceCollide(d=>d.r+24))
+ .force("rad",d3.forceRadial(d=>RING[d.lv],CX,CY).strength(.8))
+ .on("tick",()=>{
+  lk.select("line").each(function(d){const dx=d.target.x-d.source.x,dy=d.target.y-d.source.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
+   d3.select(this).attr("x1",d.source.x+ux*d.source.r).attr("y1",d.source.y+uy*d.source.r).attr("x2",d.target.x-ux*(d.target.r+4)).attr("y2",d.target.y-uy*(d.target.r+4))});
+  lk.select("text").attr("x",d=>(d.source.x+d.target.x)/2).attr("y",d=>(d.source.y+d.target.y)/2);
+  nd.attr("transform",d=>`translate(${d.x},${d.y})`)});
+const zm=d3.zoom().scaleExtent([.4,4]).on("zoom",e=>root.attr("transform",e.transform));
+svg.call(zm).on("dblclick.zoom",null).on("click",()=>pick(null));
+let sel=null,hv=null;
+function nb(id){const s=new Set([id]);let n=N[id];while(n&&n.p){s.add(n.p);n=N[n.p]}kidsOf(id).forEach(m=>s.add(m.id));return s}
+function paint(){const f=hv||sel,S=f?nb(f):null;
+ nd.classed("dim",d=>!!S&&!S.has(d.id)).classed("sel",d=>d.id===sel);
+ lk.classed("on",d=>!!S&&S.has(d.source.id)&&S.has(d.target.id)).classed("dim",d=>!!S&&!(S.has(d.source.id)&&S.has(d.target.id)))}
+function pick(id){sel=id;paint();panel();
+ if(id){const n=N[id];svg.transition().duration(600).call(zm.transform,d3.zoomIdentity.translate(500,430).scale(1.5).translate(-n.x,-n.y))}}
+function panel(){const n=N[sel],P=$("pn");
+ if(!n){P.innerHTML=`<div class="cd"><h3>How to read this</h3><p>Boeing 737 sits at the centre. Each ring out is the next tier down: system, subsystems, components, then materials and foundries.</p><p>Arrows point to the tier a part supplies. Hover to trace a part, click for details, drag to rearrange, scroll to zoom.</p></div><div class="cd">`+LV.map((l,i)=>`<div class="rw"><i style="background:${CL[i]}"></i>${l}<span>${nodes.filter(m=>m.lv===i).length}</span></div>`).join("")+"</div>";return}
+ const a=[];let q=N[n.p];while(q){a.unshift(q);q=N[q.p]}
+ const k=kidsOf(n.id),par=N[n.p],b=m=>`<button class="ln" data-id="${m.id}">${esc(m.name)}</button>`;
+ P.innerHTML=`<div class="cd"><span class="bd" style="--c:${CL[n.lv]}">${LV[n.lv]}</span><h2>${esc(n.name)}</h2><div class="k">${[...a,n].map(m=>m.id===n.id?esc(m.name):b(m)).join(" › ")}</div></div>
+<div class="cd"><h3>Relationship to the tier above</h3>${par?`<p>${esc(n.name)} <span class="k">(${esc(n.lb)})</span> → ${b(par)}</p>`:""}<p>${esc(n.rel)}</p></div>
+<div class="cd"><h3>Where to order</h3><p><b>Primary:</b> ${esc(n.sup)}</p><p><b>Alternatives:</b> ${esc(n.alt)}</p><p><b>Channel:</b> ${esc(n.ch)}</p></div>
+<div class="cd"><h3>Key facts</h3><p><b>Lead time:</b> ${n.lt?n.lt+" weeks":"n/a"}</p><p><b>Region:</b> ${esc(n.rg)}</p><p><b>Made from:</b> ${k.length?k.map(b).join(", "):"No further sub-parts modelled"}</p></div>`}
+const q=$("q"),rs=$("rs");
+q.addEventListener("input",()=>{const v=q.value.trim().toLowerCase(),m=v?nodes.filter(n=>(n.name+" "+n.sup+" "+n.alt+" "+n.rg).toLowerCase().includes(v)).slice(0,7):[];
+ rs.innerHTML=m.map(n=>`<button data-id="${n.id}"><i style="background:${CL[n.lv]}"></i>${esc(n.name)}<small>${esc(n.sup)}</small></button>`).join("");rs.style.display=m.length?"block":"none"});
+q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=rs.querySelector("button");if(b)b.click()}if(e.key==="Escape"){q.blur();q.value="";rs.style.display="none"}});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus()}});
+document.addEventListener("click",e=>{const t=e.target.closest("button[data-id]");if(t){pick(t.dataset.id);rs.style.display="none";q.value=""}});
+$("rz").onclick=()=>{svg.transition().duration(500).call(zm.transform,d3.zoomIdentity);pick(null)};
+panel();
+</script></body></html>
